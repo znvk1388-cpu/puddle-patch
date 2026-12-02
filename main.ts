@@ -51,6 +51,20 @@ try {
   process.exitCode = 1;
 }
 
+// Puddle Patch hand-in receipt, added at the entrypoint for this gardening entry: once the
+// dossier has been written without a refusal, walk the handed-in tree once and note its size
+// on stderr as a receipt for local runs; /output itself is left exactly as buildDossier made it.
+const puddlePatchReceipt = (rootDir: string): string => {
+  const names = readdirSync(join(rootDir, 'game'), { recursive: true });
+  let bytes = 0;
+  for (const name of names) {
+    const p = join(rootDir, 'game', String(name));
+    if (lstatSync(p).isFile()) bytes += lstatSync(p).size;
+  }
+  return `puddle-patch receipt: ${names.length} game entries, ${bytes} bytes handed in`;
+};
+if (process.exitCode !== 1) console.error(puddlePatchReceipt(here));
+
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
 
 /**
